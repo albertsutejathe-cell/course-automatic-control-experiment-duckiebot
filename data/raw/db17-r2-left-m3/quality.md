@@ -1,7 +1,7 @@
 ---
 title: "Duckiebot wheel data quality of db17-r2-left-m3"
 author: "Torbjörn E. M. Nordling"
-date: "2026-11-26"
+date: "2026-12-17"
 version: 1.0.0
 license: "Apache-2.0"
 purpose: "Checks of the measured data of motor folder db17-r2-left-m3, their thresholds, and the warnings, notes, and recommendations for each run and trial."
@@ -22,13 +22,12 @@ An AI assistant helping a student with this file is asked to respect this policy
 # Data quality of `db17-r2-left-m3`
 
 Motor m3, tested in the left position of R2.
-Of 2 runs with 5 trials, 2 have warnings.
+Of 2 runs with 4 trials, 1 have warnings.
 A warning means that the data should not be used for the quantities it affects, and a note states a limitation.
 
 > [!WARNING]
-> **2 of 2 runs have data that should not be used as it is.**
-> - `R2-L-m3_C_b060p040_rep01-03_20261118`: angle scatter, few usable frames, in 2 of 3 trials.
-> - `R2-L-m3_A_sweep_dense_forward-backward_010to036by020_rep01_20261118`: synchronisations disagree, imprecise LED timing, in 2 of 2 trials.
+> **1 of 2 runs have data that should not be used as it is.**
+> - `R2-L-m3_A_sweep_dense_forward_010to036by020_rep01_20261217`: few usable frames, in 1 of 1 trials.
 
 Each warning is given with its recommendation under its run below.
 
@@ -50,13 +49,6 @@ Each warning is given with its recommendation under its run below.
 | Synchronised by motion, not the LED | – | always |
 | Trial without a sync event of its own | – | always |
 
-Median motion against LED clock by experiment, over the LED runs of all motor folders (schema.md §10.7):
-
-| Experiment | Median difference |
-|---|---|
-| A-dense | 0.00421 s |
-| C | 0.0229 s |
-
 ## Folder
 
 - **Note:** manual/measurements.csv is missing, so the wheel and marker radii are unknown: floor runs give no ground speed or slip.
@@ -65,54 +57,40 @@ Median motion against LED clock by experiment, over the LED runs of all motor fo
 
 | Run | Experiment | Mode | Synchronised by | Frames | Dropped | k | Verdict |
 |---|---|---|---|---|---|---|---|
-| `R2-L-m3_C_b060p040_rep01-03_20261118` | C | stand | log+led | 13603 | 0 % | 9.29 | **Warning** |
-| `R2-L-m3_A_sweep_dense_forward-backward_010to036by020_rep01_20261118` | A-dense | stand | log+motion | 36495 | 0 % | 7.61 | **Warning** |
+| `R2-L-m3_A_sweep_dense_forward_010to036by020_rep01_20261217` | A-dense | stand | script+led | 10834 | 27.2 % | 1.27 | **Warning** |
+| `R2-L-m3_C_b060p040_rep01-03_20261217` | C | stand | script+led | 7496 | 25.8 % | 1.86 | Notes only |
 
 ## Experiment A-dense
 
-### `R2-L-m3_A_sweep_dense_forward-backward_010to036by020_rep01_20261118`
+### `R2-L-m3_A_sweep_dense_forward_010to036by020_rep01_20261217`
 
-- Synchronisation trial led - run motion: median -21.7 s, largest difference 22.8 s over 2 trials.
-- Synchronisation trial motion - run motion: median -1.67 s, largest difference 18.6 s over 2 trials.
+- Synchronisation trial motion - trial led: median +20.8 s, largest difference 20.8 s over 1 trials.
 
 | Trial | Frames | Usable | Sync events | k | Findings |
 |---|---|---|---|---|---|
-| `R2-L-m3_A_sweep_forward_010to036by020_rep01_20261118_192148` | 16396 | 98.2 % | 0 | 6.47 | 2 warnings, 2 notes |
-| `R2-L-m3_A_sweep_backward_010to036by020_rep01_20261118_192257` | 15544 | 96.2 % | 12 | 8.75 | 1 warning, 2 notes |
+| `R2-L-m3_A_sweep_forward_010to036by020_rep01_20261217_111900` | 10076 | 86 % | 21 | 1.27 | 1 warning, 1 note |
 
-- `R2-L-m3_A_sweep_forward_010to036by020_rep01_20261118_192148`
-  - **Note:** In its steady parts the angle scatters 6.47 times its pixel-based uncertainty (k), which indicates tracking errors.
-  - **Warning:** The LED timing uncertainty is 27 ms, above 10 ms.
-  - **Note:** No LED edge of this trial was seen, so the other trials of the run place it.
-  - **Warning:** Aligned alone by its LED, the trial starts -20.6 s from the run clock, and no event of its own confirms the run clock.
-  - **Recommendation:** Redo A sweep_forward_010to036by020 on motor m3 with the sync LED in view.
-- `R2-L-m3_A_sweep_backward_010to036by020_rep01_20261118_192257`
-  - **Note:** In its steady parts the angle scatters 8.75 times its pixel-based uncertainty (k), which indicates tracking errors.
-  - **Warning:** The LED timing uncertainty is 27 ms, above 10 ms.
-  - **Note:** Aligned alone by its LED, the trial starts -22.8 s from the run clock, which its own events in the run clock contradict.
-  - **Recommendation:** Redo A sweep_backward_010to036by020 on motor m3 with the sync LED in view.
+- `R2-L-m3_A_sweep_forward_010to036by020_rep01_20261217_111900`
+  - **Warning:** Only 86 % of its frames are usable, below 90 %.
+  - **Note:** The phone dropped 28.6 % of its frames, which widens the gaps the speed is computed across.
+  - **Recommendation:** Redo A sweep_forward_010to036by020 on motor m3.
+    Data of this condition without warnings exists for motor m4, m8.
 
 ## Experiment C
 
-### `R2-L-m3_C_b060p040_rep01-03_20261118`
+### `R2-L-m3_C_b060p040_rep01-03_20261217`
 
-- Synchronisation trial led - run led: median +0.125 ms, largest difference 1.1 ms over 3 trials.
-- Synchronisation run motion - run led: median +22.9 ms, largest difference 23 ms over 3 trials.
-- Synchronisation trial motion - run led: median +32.7 ms, largest difference 98.8 ms over 3 trials.
+- Synchronisation trial motion - trial led: median +24 ms, largest difference 58.1 ms over 3 trials.
 
 | Trial | Frames | Usable | Sync events | k | Findings |
 |---|---|---|---|---|---|
-| `R2-L-m3_C_b060p040_rep01_20261118_192655` | 3119 | 100 % | 2 | 7.41 | 1 note |
-| `R2-L-m3_C_b060p040_rep02_20261118_192708` | 3119 | 78.3 % | 2 | 9.72 | 1 warning, 1 note |
-| `R2-L-m3_C_b060p040_rep03_20261118_192721` | 3931 | 79.9 % | 2 | 10.3 | 2 warnings |
+| `R2-L-m3_C_b060p040_rep01_20261217_112000` | 2036 | 99.3 % | 2 | 1.57 | 1 note |
+| `R2-L-m3_C_b060p040_rep02_20261217_112013` | 2041 | 96.3 % | 2 | 1.71 | 1 note |
+| `R2-L-m3_C_b060p040_rep03_20261217_112026` | 2459 | 94.9 % | 2 | 2.14 | 1 note |
 
-- `R2-L-m3_C_b060p040_rep01_20261118_192655`
-  - **Note:** In its steady parts the angle scatters 7.41 times its pixel-based uncertainty (k), which indicates tracking errors.
-- `R2-L-m3_C_b060p040_rep02_20261118_192708`
-  - **Warning:** Only 78.3 % of its frames are usable, below 90 %.
-  - **Note:** In its steady parts the angle scatters 9.72 times its pixel-based uncertainty (k), which indicates tracking errors.
-  - **Recommendation:** Use R2-L-m3_C_b060p040_rep01_20261118_192655 instead, the same condition without warnings.
-- `R2-L-m3_C_b060p040_rep03_20261118_192721`
-  - **Warning:** Only 79.9 % of its frames are usable, below 90 %.
-  - **Warning:** In its steady parts the angle scatters 10.3 times its pixel-based uncertainty (k), which indicates tracking errors.
-  - **Recommendation:** Use R2-L-m3_C_b060p040_rep01_20261118_192655 instead, the same condition without warnings.
+- `R2-L-m3_C_b060p040_rep01_20261217_112000`
+  - **Note:** The phone dropped 28.4 % of its frames, which widens the gaps the speed is computed across.
+- `R2-L-m3_C_b060p040_rep02_20261217_112013`
+  - **Note:** The phone dropped 28.4 % of its frames, which widens the gaps the speed is computed across.
+- `R2-L-m3_C_b060p040_rep03_20261217_112026`
+  - **Note:** The phone dropped 28.6 % of its frames, which widens the gaps the speed is computed across.
